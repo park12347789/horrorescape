@@ -66836,9 +66836,10 @@ MonoBehaviour:
     medkitCount: 3
   enemyPlacementQuota:
     patrolCount: 0
-    sentryCount: 4
+    sentryCount: 1
     chaserCount: 0
   glassTrapPlacementCount: 1
+  usesVentOnlyAmbientEncounter: 1
 --- !u!1001 &8400050000000000001
 PrefabInstance:
   m_ObjectHideFlags: 0

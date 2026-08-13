@@ -516,6 +516,9 @@ public sealed partial class RFloorDirector : MonoBehaviour, IMainEscapeDebugPres
             : null;
         int runSeed = sessionController != null ? sessionController.RunRandomizationSeed : 0;
         MainEscapeRuntimePrefabCatalog prefabCatalog = MainEscapeRuntimePrefabCatalog.LoadForScene(gameObject.scene);
+        bool usesVentOnlyAmbientEncounter = floorAuthoring != null && floorAuthoring.UsesVentOnlyAmbientEncounter;
+        bool shouldSpawnPatrolGuards = floorAuthoring == null || floorAuthoring.ShouldSpawnPatrolGuards;
+        bool shouldSpawnDelayedStalker = floorAuthoring == null || floorAuthoring.ShouldSpawnDelayedStalker;
 
         if (floorAuthoring != null)
         {
@@ -600,7 +603,10 @@ public sealed partial class RFloorDirector : MonoBehaviour, IMainEscapeDebugPres
             stalkerSpawnCell,
             sentrySpawns,
             currentBuild.VentRoute,
-            prefabCatalog);
+            prefabCatalog,
+            usesVentOnlyAmbientEncounter,
+            shouldSpawnPatrolGuards,
+            shouldSpawnDelayedStalker);
 
         return true;
     }

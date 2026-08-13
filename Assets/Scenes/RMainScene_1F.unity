@@ -102869,8 +102869,8 @@ MonoBehaviour:
     glassBottleCount: 14
     medkitCount: 3
   enemyPlacementQuota:
-    patrolCount: 3
-    sentryCount: 2
+    patrolCount: 0
+    sentryCount: 0
     chaserCount: 1
   glassTrapPlacementCount: 5
 --- !u!1001 &8400110000000000001

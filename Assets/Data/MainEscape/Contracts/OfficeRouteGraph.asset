@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e37d4e034634d2992df1dd32f325c21, type: 3}
+  m_Name: OfficeRouteGraph
+  m_EditorClassIdentifier: Assembly-CSharp::RouteGraphDefinition
+  routeGraphId: office_default
+  startNodeId: office_5f
+  sceneNodes:
+  - nodeId: office_5f
+    scenePath: Assets/Scenes/Office_5F.unity
+    kind: 0
+    chapterLocalLevelId: 5f
+    testDefaults: {fileID: 0}
+    tags:
+    - office
+    - 5f
+  - nodeId: office_4f
+    scenePath: Assets/Scenes/Office_4F.unity
+    kind: 0
+    chapterLocalLevelId: 4f
+    testDefaults: {fileID: 0}
+    tags:
+    - office
+    - 4f
+  - nodeId: office_3f
+    scenePath: Assets/Scenes/Office_3F.unity
+    kind: 0
+    chapterLocalLevelId: 3f
+    testDefaults: {fileID: 0}
+    tags:
+    - office
+    - 3f
+  - nodeId: office_2f
+    scenePath: Assets/Scenes/Office_2F.unity
+    kind: 0
+    chapterLocalLevelId: 2f
+    testDefaults: {fileID: 0}
+    tags:
+    - office
+    - 2f
+  - nodeId: office_1f
+    scenePath: Assets/Scenes/Office_1F.unity
+    kind: 0
+    chapterLocalLevelId: 1f
+    testDefaults: {fileID: 0}
+    tags:
+    - office
+    - 1f
+  edges:
+  - fromNodeId: office_5f
+    exitId: descent
+    toNodeId: office_4f
+    policy: 0
+    weight: 1
+    requiredProfileEventId: 
+    requiredRunFlag: 
+  - fromNodeId: office_4f
+    exitId: descent
+    toNodeId: office_3f
+    policy: 0
+    weight: 1
+    requiredProfileEventId: 
+    requiredRunFlag: 
+  - fromNodeId: office_3f
+    exitId: descent
+    toNodeId: office_2f
+    policy: 0
+    weight: 1
+    requiredProfileEventId: 
+    requiredRunFlag: 
+  - fromNodeId: office_2f
+    exitId: descent
+    toNodeId: office_1f
+    policy: 0
+    weight: 1
+    requiredProfileEventId: 
+    requiredRunFlag: 

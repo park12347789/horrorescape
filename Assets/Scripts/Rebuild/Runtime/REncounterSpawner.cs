@@ -37,11 +37,13 @@ public sealed class REncounterSpawner : MonoBehaviour
     private float chaseReachabilityRepairTime;
     private bool stalkerSpawned;
     private bool chaseReachabilityReconciled;
+    private bool usesVentOnlyAmbientEncounter;
+    private bool shouldSpawnPatrolGuards = true;
+    private bool shouldSpawnDelayedStalker = true;
 
     public bool ShowVentMarkers => showVentMarkers;
     public bool HasFloor => currentFloor != null;
     public EscapeFloorDefinition CurrentFloor => currentFloor;
-    private bool IsFiveFloorVentOnlyMode => currentFloor != null && currentFloor.FloorNumber == 5;
 
     private void Awake()
     {
@@ -55,7 +57,7 @@ public sealed class REncounterSpawner : MonoBehaviour
 
     private void Update()
     {
-        if (!IsFiveFloorVentOnlyMode
+        if (!usesVentOnlyAmbientEncounter
             && !chaseReachabilityReconciled
             && currentFloor != null
             && mapService != null
@@ -71,7 +73,8 @@ public sealed class REncounterSpawner : MonoBehaviour
             }
         }
 
-        if (IsFiveFloorVentOnlyMode
+        if (usesVentOnlyAmbientEncounter
+            || !shouldSpawnDelayedStalker
             || stalkerSpawned
             || currentFloor == null
             || mapService == null
@@ -111,7 +114,10 @@ public sealed class REncounterSpawner : MonoBehaviour
         Vector3Int configuredStalkerSpawnCell = default,
         MainEscapeSentrySpawnPoint[] configuredSentrySpawns = null,
         MainEscapeVentRouteDefinition configuredVentRoute = default,
-        MainEscapeRuntimePrefabCatalog configuredRuntimePrefabCatalog = null)
+        MainEscapeRuntimePrefabCatalog configuredRuntimePrefabCatalog = null,
+        bool configuredUsesVentOnlyAmbientEncounter = false,
+        bool configuredShouldSpawnPatrolGuards = true,
+        bool configuredShouldSpawnDelayedStalker = true)
     {
         playerController = configuredPlayerController;
         playerRuntime = configuredPlayerRuntime;
@@ -123,6 +129,9 @@ public sealed class REncounterSpawner : MonoBehaviour
         sentrySpawns = configuredSentrySpawns ?? System.Array.Empty<MainEscapeSentrySpawnPoint>();
         ventRoute = configuredVentRoute.IsValid ? configuredVentRoute : MainEscapeVentRouteDefinition.Empty;
         stalkerSpawnCell = configuredStalkerSpawnCell;
+        usesVentOnlyAmbientEncounter = configuredUsesVentOnlyAmbientEncounter;
+        shouldSpawnPatrolGuards = configuredShouldSpawnPatrolGuards;
+        shouldSpawnDelayedStalker = configuredShouldSpawnDelayedStalker;
         runtimePrefabCatalog = configuredRuntimePrefabCatalog != null
             ? configuredRuntimePrefabCatalog
             : MainEscapeRuntimePrefabCatalog.LoadForScene(gameObject.scene);
@@ -138,7 +147,7 @@ public sealed class REncounterSpawner : MonoBehaviour
         playerTrail?.Configure(mapService);
         GetOrCreateVentNetworkDebugOverlay().Configure(layout, mapService, ventRoute, showVentMarkers);
 
-        if (IsFiveFloorVentOnlyMode)
+        if (usesVentOnlyAmbientEncounter)
         {
             SpawnStationarySentries();
             SpawnVentEnemy();
@@ -152,8 +161,8 @@ public sealed class REncounterSpawner : MonoBehaviour
         SpawnPatrolGuards();
         SpawnStationarySentries();
         SpawnVentEnemy();
-        stalkerSpawned = false;
-        stalkerSpawnTime = Time.time + stalkerSpawnDelay;
+        stalkerSpawned = !shouldSpawnDelayedStalker;
+        stalkerSpawnTime = shouldSpawnDelayedStalker ? Time.time + stalkerSpawnDelay : 0f;
         chaseReachabilityReconciled = false;
         chaseReachabilityRepairTime = Time.time + chaseReachabilityRepairDelay;
     }
@@ -254,6 +263,11 @@ public sealed class REncounterSpawner : MonoBehaviour
 
     private void SpawnPatrolGuards()
     {
+        if (!shouldSpawnPatrolGuards)
+        {
+            return;
+        }
+
         Transform spawnRoot = EnsureRuntimeEnemyRoot();
 
         if (spawnRoot == null)
@@ -333,7 +347,7 @@ public sealed class REncounterSpawner : MonoBehaviour
 
     private void SpawnStalker()
     {
-        if (mapService == null)
+        if (!shouldSpawnDelayedStalker || mapService == null)
         {
             return;
         }
@@ -444,6 +458,11 @@ public sealed class REncounterSpawner : MonoBehaviour
 
     private void SpawnVentEnemy()
     {
+        if (!ventRoute.IsValid)
+        {
+            return;
+        }
+
         Transform spawnRoot = EnsureRuntimeEnemyRoot();
 
         if (spawnRoot == null)
@@ -465,7 +484,7 @@ public sealed class REncounterSpawner : MonoBehaviour
             return;
         }
 
-        bool shouldUseVentOnlyAmbientMode = IsFiveFloorVentOnlyMode;
+        bool shouldUseVentOnlyAmbientMode = usesVentOnlyAmbientEncounter;
         controller.ConfigureRuntimeBehavior(
             shouldRespondToNoise: !shouldUseVentOnlyAmbientMode,
             shouldFollowPlayerInVentNetwork: !shouldUseVentOnlyAmbientMode,
@@ -1060,7 +1079,7 @@ public sealed class REncounterSpawner : MonoBehaviour
         InitializePassiveAmbientAudio(enemy.gameObject);
         InitializePlayerSpottedAudio(enemy.gameObject);
 
-        if (IsFiveFloorVentOnlyMode)
+        if (usesVentOnlyAmbientEncounter)
         {
             EnemyVisionVisualizer[] visionVisualizers = enemy.GetComponentsInChildren<EnemyVisionVisualizer>(true);
 
