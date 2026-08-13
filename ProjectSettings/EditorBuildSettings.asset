@@ -29,6 +29,36 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/RMainEscape_ElevatorTransition.unity
     guid: 2ace73b76c525aa478cbf8a2aba5b8bd
+  - enabled: 1
+    path: Assets/Scenes/Pool_5F.unity
+    guid: fc470e6e38e53e94cbd62d07004bf182
+  - enabled: 1
+    path: Assets/Scenes/Pool_4F.unity
+    guid: f5b1b3d9588120a44899c3be2bb45fd3
+  - enabled: 1
+    path: Assets/Scenes/Pool_3F.unity
+    guid: 864412fe4faaaf548b6299f3be1f996f
+  - enabled: 1
+    path: Assets/Scenes/Pool_2F.unity
+    guid: ef1a478289ce83d4e9c0a12278238969
+  - enabled: 1
+    path: Assets/Scenes/Pool_1F.unity
+    guid: dc50935a51fef774a8f42a8caf674913
+  - enabled: 1
+    path: Assets/Scenes/Office_5F.unity
+    guid: fadebb820c7becb4daf08c22521b859d
+  - enabled: 1
+    path: Assets/Scenes/Office_4F.unity
+    guid: ba73f90c367b46a49a8aca17f5380b2a
+  - enabled: 1
+    path: Assets/Scenes/Office_3F.unity
+    guid: b145746e370fcd34ab4257e22c3ca444
+  - enabled: 1
+    path: Assets/Scenes/Office_2F.unity
+    guid: 43e6f78fdef541c4b93fe241a653bc61
+  - enabled: 1
+    path: Assets/Scenes/Office_1F.unity
+    guid: a4638e4a4ff04f849aab580b063656b7
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

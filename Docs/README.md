@@ -1,8 +1,7 @@
 # MainEscape Docs
 
-This folder tracks the current documentation set for the authored lobby,
-optional tutorial support scene, five-floor route, elevator transition support
-scene, and return-to-lobby flow.
+This folder tracks the authored lobby, three independent five-floor chapters
+(Hospital, Pool, Office), support scenes, and return-to-lobby flow.
 
 ## Canonical Scenes
 
@@ -16,14 +15,22 @@ scene, and return-to-lobby flow.
 - Build index `6`: `Assets/Scenes/RMainScene_1F.unity`
 - Build index `7`: `Assets/Scenes/RMainEscape_ElevatorTransition.unity`
   - interstitial support scene for floor-to-floor loads; excluded from floor route arrays
-- Routing authority: `RRunRoutingSettings.DefaultChapter -> RouteGraphDefinition` is the route-data bridge/first authority; the live authored scene chain is the playable content baseline, and serialized scene-local routes are compatibility/alignment fallbacks
+- Build indexes `8-12`: `Assets/Scenes/Pool_5F.unity` through `Pool_1F.unity`
+- Build indexes `13-17`: `Assets/Scenes/Office_5F.unity` through `Office_1F.unity`
+- Routing authority: `ChapterDefinition -> RouteGraphDefinition -> RRunSessionController`; Hospital remains the default/recovery chapter
 - Feature authority: the component or prefab that implements a feature should usually own its own explicit Inspector references and scene-local data
 - Alignment assets: `Assets/Resources/MainEscape/MainEscapeRuntimeSettings.asset` and `ProjectSettings/EditorBuildSettings.asset`; use them for route validation and shared reference data, not as a default home for feature-specific behavior
 
 ## Start Here
 
 - `Docs/status/MainEscapeCurrentState.md`
-  - current route, Build Settings, and cleanup baseline for the next worker
+  - current 15-floor route, implemented systems, CLI proof, and handoff point
+- [Manual Map Authoring Start](design/ManualMapAuthoringStart.md)
+  - exact next step and placement order for `Pool_5F`
+- [15-Floor Map And Enemy Design](design/BackroomsFifteenFloorMapAndEnemyDesign.md)
+  - Hospital/Pool/Office floor concepts, mechanics, enemy roles, and quotas
+- [15-Floor Release Plan](design/FifteenFloorReleasePlan.md)
+  - two-week cut line and release gates
 - [MainEscape Contract Refactor Sequence](design/MainEscapeContractRefactorSequence.md)
   - active cleanup sequence for visible scene reference points, read-only reporting,
     snapshot boundaries, and legacy mutation quarantine
@@ -38,7 +45,7 @@ scene, and return-to-lobby flow.
   - targeted tuning design for music, side-door feel, bottle balance, spotted
     feedback, and vent enemy readability
 - `Docs/status/ImplementationRoadmap.md`
-  - near-term priorities after the latest validation pass
+  - map-production order from Pool 5F through final chapter verification
 - `Docs/MainEscapeAuthoringGuide.md`
   - day-to-day authored scene workflow for the live floors
 - `Docs/design/MainEscapeFogRefresh.md`
@@ -103,9 +110,13 @@ to record new decisions and repeatable review workflow:
   - current play-review-based tuning plan for the live loop
 - `Docs/design/MainEscapeShadowStartleSystem.md`
   - implemented MVP for non-combat shadow startle cues
+- `Docs/reference/PublicTopDownStealthGameReferences.md`
+  - public repository comparison used for design reference; no code imported
 
 ## Notes
 
 - Prefer direct authored scene and prefab placement over runtime regeneration whenever possible.
-- When floor route ownership changes, update the route graph and keep `MainEscapeRuntimeSettings.asset` plus `EditorBuildSettings.asset` aligned; for ordinary scene-authored features, prefer local serialized references on the owning component.
+- When floor route ownership changes, update its chapter route graph and keep
+  `EditorBuildSettings.asset` aligned; for ordinary scene-authored features,
+  prefer local serialized references on the owning component.
 - When adding support/interstitial scenes, keep the floor route arrays unchanged and document the support scene path separately.

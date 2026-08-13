@@ -142,6 +142,9 @@ public sealed class MainEscapeFloorAuthoring : MonoBehaviour
     [SerializeField] private MainEscapeEnemyPlacementQuota enemyPlacementQuota = new(0, 0, 1);
     [SerializeField, Min(0)] private int glassTrapPlacementCount;
 
+    [Header("Encounter Policy")]
+    [SerializeField] private bool usesVentOnlyAmbientEncounter;
+
     public Grid Grid => ResolveGrid();
     public Tilemap GroundTilemap => ResolveGroundTilemap();
     public Tilemap WallTilemap => ResolveWallTilemap();
@@ -160,6 +163,9 @@ public sealed class MainEscapeFloorAuthoring : MonoBehaviour
     public MainEscapeSupportItemPlacementQuota SupportItemPlacementQuota => supportItemPlacementQuota;
     public MainEscapeEnemyPlacementQuota EnemyPlacementQuota => enemyPlacementQuota;
     public int GlassTrapPlacementCount => Mathf.Max(0, glassTrapPlacementCount);
+    public bool UsesVentOnlyAmbientEncounter => usesVentOnlyAmbientEncounter;
+    public bool ShouldSpawnPatrolGuards => enemyPlacementQuota.PatrolCount > 0;
+    public bool ShouldSpawnDelayedStalker => enemyPlacementQuota.ChaserCount > 0;
 
     private string AuthoringMarkersRootName => DefaultIfBlank(authoringMarkersRootName, "AuthoringMarkers");
     private string PickupMarkersRootName => DefaultIfBlank(pickupMarkersRootName, "PickupMarkers");

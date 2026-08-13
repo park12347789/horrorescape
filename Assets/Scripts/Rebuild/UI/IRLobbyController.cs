@@ -344,6 +344,18 @@ public sealed class IRLobbyController : MonoBehaviour
         menuEntries.Clear();
 
         RegisterMenuEntry(startRunButton, FindMenuLabel(startRunButton), MenuSelectedWarmMin, MenuSelectedWarmMax);
+
+        RectTransform panelRoot = PanelRoot;
+        RChapterStartButton[] chapterButtons = panelRoot != null
+            ? panelRoot.GetComponentsInChildren<RChapterStartButton>(true)
+            : Array.Empty<RChapterStartButton>();
+
+        for (int index = 0; index < chapterButtons.Length; index++)
+        {
+            Button chapterButton = chapterButtons[index].GetComponent<Button>();
+            RegisterMenuEntry(chapterButton, FindMenuLabel(chapterButton), MenuSelectedWarmMin, MenuSelectedWarmMax);
+        }
+
         RegisterMenuEntry(tutorialButton, FindMenuLabel(tutorialButton), MenuSelectedWarmMin, MenuSelectedWarmMax);
         RegisterMenuEntry(optionsButton, FindMenuLabel(optionsButton), MenuSelectedAlertMin, MenuSelectedAlertMax);
         RegisterMenuEntry(creditsButton, FindMenuLabel(creditsButton), MenuSelectedAlertMin, MenuSelectedAlertMax);

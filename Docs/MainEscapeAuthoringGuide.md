@@ -2,7 +2,8 @@
 
 ## Purpose
 
-This guide covers the current authored-scene workflow for the live `R` loop.
+This guide covers the current authored-scene workflow for the Hospital, Pool,
+and Office chapter loops.
 
 Use it when you want to:
 
@@ -14,13 +15,32 @@ Use it when you want to:
 
 ## Working Scenes
 
+Hospital, the existing authored-content baseline:
+
 - `Assets/Scenes/RMainScene_5F.unity`
 - `Assets/Scenes/RMainScene_4F.unity`
 - `Assets/Scenes/RMainScene_3F.unity`
 - `Assets/Scenes/RMainScene_2F.unity`
 - `Assets/Scenes/RMainScene_1F.unity`
 
-These are the gameplay authoring scenes for the live loop.
+Pool, prepared map-authoring scaffolds:
+
+- `Assets/Scenes/Pool_5F.unity`
+- `Assets/Scenes/Pool_4F.unity`
+- `Assets/Scenes/Pool_3F.unity`
+- `Assets/Scenes/Pool_2F.unity`
+- `Assets/Scenes/Pool_1F.unity`
+
+Office, prepared map-authoring scaffolds:
+
+- `Assets/Scenes/Office_5F.unity`
+- `Assets/Scenes/Office_4F.unity`
+- `Assets/Scenes/Office_3F.unity`
+- `Assets/Scenes/Office_2F.unity`
+- `Assets/Scenes/Office_1F.unity`
+
+These are three independent 5F-to-1F chapters, not one continuous 15-floor
+route. The next manual authoring scene is `Pool_5F.unity`.
 
 The public playable entry scene is:
 
@@ -35,9 +55,9 @@ Support scenes are authored separately from the floor route:
 
 Do not add support scenes to `RFloorSceneEntry` floor route arrays.
 `RMainEscape_ElevatorTransition` may carry a legacy direct-play fallback to
-`RMainScene_5F`, but route-data authority remains
-`RRunRoutingSettings.DefaultChapter -> RouteGraphDefinition`; floor handoff uses
-the lobby/session route plus `RElevatorTransitionRequestStore`.
+`RMainScene_5F`, but route-data authority is
+`ChapterDefinition -> RouteGraphDefinition -> RRunSessionController`; floor
+handoff uses the selected lobby chapter plus `RElevatorTransitionRequestStore`.
 
 Current status references:
 
@@ -88,6 +108,12 @@ route, or HUD boundaries.
   truth.
 
 ## Map Authoring Baseline
+
+Pool and Office scaffolds already contain the direct-authored hierarchy needed
+to begin map work. Do not regenerate them for ordinary iteration. Paint and
+place content in the checked-in scene hierarchy, then connect feature references
+in the Inspector. `Docs/design/ManualMapAuthoringStart.md` gives the shortest
+Pool 5F placement order.
 
 The current checked-in root names are used by the live authored scene chain.
 `Assets/Resources/MainEscape/MainEscapeRuntimeSettings.asset` should stay
@@ -188,19 +214,22 @@ Older roots such as `CoverProps` and `MovementBlockers` may still exist in legac
 ## Recommended Workflow
 
 1. Open the target floor scene.
-2. If the edit is structural, make it in `RMainScene_5F` first.
+2. For new content, prove the pattern in `Pool_5F` first. Use
+   `RMainScene_5F` only as the Hospital runtime reference.
 3. Update the visible map with `Tiles_ground`, `Tiles_wall`, `Doors`, `Visual/Tiles`, and `Visual/Props`.
 4. Update gameplay-only blocking with `GameplayOverlay/BlockAll` and `GameplayOverlay/Tiles_movenonlywall`.
 5. Re-check item markers, key markers, enemy markers, chaser markers, transitions, and authored reference bindings.
 6. Verify the owning feature components still point to their intended objects; for shared loop edits, also verify `RSceneCompositionRoot`, `RFloorDirector`, `RRunController`, and `IRHudCanvas`.
-7. Run the lobby preflight validator and the start-floor runtime validator after meaningful structural edits.
-8. Port confirmed structural changes down into lower floors intentionally instead of assuming those scenes are still aligned.
+7. Run the read-only chapter scaffold and 15-floor encounter checks after
+   structural or quota edits.
+8. Port only the confirmed hierarchy/layout pattern to the remaining chapter
+   floors; keep each floor's authored quota and mechanic distinct.
 
 ## Common Tools
 
-- `Tools/Main Escape/Validate Lobby Scene Preflight`
-- `Tools/Main Escape/Validate Start Floor Runtime`
-- `Tools/Main Escape/Report Floor Scene Contracts`
+- `Tools/Main Escape Rebuild/Validate Pool And Office Chapter Scaffolds`
+- `Tools/Main Escape Rebuild/Validate 15F Encounter Policy`
+- `Tools/Main Escape Rebuild/Prepare Active Scene For New Chapter Tile Authoring`
 - `Tools/Main Escape/Apply Clear Result UI`
 - `Tools/Main Escape/Run Integrity + Recovery Prep`
 - `Tools/Main Escape/Toggle Active Scene Debug Mode`
@@ -212,8 +241,10 @@ Older roots such as `CoverProps` and `MovementBlockers` may still exist in legac
 - `Tools/Main Escape Rebuild/Legacy/Cleanup Legacy Placement Sources For Resources Floor Prefabs`
 
 Use the authored-floor reference cache tool only when serialized authored references drift out of sync. It is a support tool for the currently open authored floor scenes, not the normal iteration path and not a route-wide scene sync.
-Use the floor scene contract report for read-only authored-scene reference checks and manual support-manager candidate checks.
-Do not use the retired floor marker count quota gate for live authored scene checks.
+Use `RChapterScaffoldValidator.ValidateForCli` and
+`RFifteenFloorEncounterPolicySetup.ValidateForCli` for read-only structural and
+quota checks. Do not restore the retired oversized runtime or floor-marker
+quota validators.
 Use the integrity/recovery prep tool manually after suspected scene recovery drift; its automatic project-load run should stay disabled during normal editing.
 Use `F1` in play mode to toggle debug mode and inspect the live vent network over the authored floor layout.
 The legacy prefab cache and prefab migration tools are for older or drifted `Assets/Resources/Floors/MainEscape/*.prefab` baselines that need to be brought back to the current marker-array contract. They live under `Tools/Main Escape Rebuild/Legacy/` and should not be used as part of normal live scene authoring.
@@ -230,14 +261,17 @@ Before considering a scene pass stable, verify:
 5. HUD, fog, and run-modal references still resolve from authored scene placement
 6. enemy visibility and enemy-vision readability still make sense in lit and unlit spaces
 7. failure, retry, and return-to-lobby flow still behave as expected
-8. lower-floor scenes were either updated intentionally or consciously left untouched after a 5F-only change
+8. other chapter floors were either updated intentionally or consciously left
+   untouched after a single-floor change
 
 ## Related Files
 
 - `Assets/Scripts/Objectives/MainEscapeRuntimeSettings.cs`
 - `Assets/Resources/MainEscape/MainEscapeRuntimeSettings.asset`
 - `Assets/Scripts/Objectives/MainEscapeFloorAuthoring.cs`
-- `Assets/Scripts/Objectives/Editor/MainEscapeRuntimeValidator.cs`
+- `Assets/Scripts/Rebuild/Editor/RChapterScaffoldValidator.cs`
+- `Assets/Scripts/Rebuild/Editor/RFifteenFloorEncounterPolicySetup.cs`
+- `Assets/Scripts/Objectives/RAuthoredLightSwitchInteractable.cs`
 - `Assets/Scripts/Grid/Batch2TestRoomBootstrap.cs`
 - `Assets/Scripts/Grid/Batch2TestRoomBootstrap.AuthoredFloors.cs`
 - `Assets/Scripts/Rebuild/Runtime/RSceneCompositionRoot.cs`

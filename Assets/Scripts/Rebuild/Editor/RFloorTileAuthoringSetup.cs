@@ -24,19 +24,21 @@ public static class RFloorTileAuthoringSetup
         "Assets/Scenes/RMainScene_1F.unity"
     };
 
+    [MenuItem("Tools/Main Escape Rebuild/Prepare Active Scene For New Chapter Tile Authoring")]
     private static void PrepareActiveSceneForTileAuthoring()
     {
-        MainEscapeRuntimeSettings runtimeSettings = MainEscapeRuntimeSettings.Load();
-        TileAuthoringAssets assets = EnsureTileAuthoringAssets();
         Scene scene = EditorSceneManager.GetActiveScene();
 
-        if (!scene.IsValid() || !scene.isLoaded)
+        if (!scene.IsValid() || !scene.isLoaded || string.IsNullOrWhiteSpace(scene.path))
         {
-            Debug.LogError($"{nameof(RFloorTileAuthoringSetup)} could not find an active scene to prepare.");
+            Debug.LogError($"{nameof(RFloorTileAuthoringSetup)} requires a saved active scene to prepare.");
             return;
         }
 
-        PrepareSceneForTileAuthoring(scene, runtimeSettings);
+        MainEscapeRuntimeSettings runtimeSettings = MainEscapeRuntimeSettings.Load();
+        TileAuthoringAssets assets = EnsureTileAuthoringAssets();
+
+        PrepareSceneForTileAuthoring(scene, runtimeSettings, includeLegacyAuthoring: false);
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
@@ -66,7 +68,7 @@ public static class RFloorTileAuthoringSetup
 
             Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
 
-            PrepareSceneForTileAuthoring(scene, runtimeSettings);
+            PrepareSceneForTileAuthoring(scene, runtimeSettings, includeLegacyAuthoring: true);
             EditorSceneManager.SaveScene(scene);
             updatedSceneCount++;
         }
@@ -81,7 +83,10 @@ public static class RFloorTileAuthoringSetup
         Debug.Log($"Prepared {updatedSceneCount} R floor scene(s) for tile authoring. Palette: {assets.PalettePath}");
     }
 
-    private static void PrepareSceneForTileAuthoring(Scene scene, MainEscapeRuntimeSettings runtimeSettings)
+    public static void PrepareSceneForTileAuthoring(
+        Scene scene,
+        MainEscapeRuntimeSettings runtimeSettings,
+        bool includeLegacyAuthoring)
     {
         bool changed = false;
 
@@ -119,24 +124,33 @@ public static class RFloorTileAuthoringSetup
         Transform visualRoot = EnsureChild(editableFloorRoot, runtimeSettings.VisualRootName, ref changed);
         EnsureChild(visualRoot, runtimeSettings.VisualTilesRootName, ref changed);
         Transform visualPropsRoot = EnsureChild(visualRoot, runtimeSettings.VisualPropsRootName, ref changed);
-        EnsureChild(visualPropsRoot, runtimeSettings.MoveOnlyOverlayRootName, ref changed);
+        EnsureChild(visualRoot, "Lights", ref changed);
+        if (includeLegacyAuthoring)
+        {
+            EnsureChild(visualPropsRoot, runtimeSettings.MoveOnlyOverlayRootName, ref changed);
+        }
         Transform gameplayOverlayRoot = EnsureChild(editableFloorRoot, runtimeSettings.GameplayOverlayRootName, ref changed);
         EnsureTilemapRoot(gameplayOverlayRoot, runtimeSettings.BlockAllOverlayRootName, GameLayers.WallIndex, 9, false, ref changed);
         EnsureTilemapRoot(gameplayOverlayRoot, runtimeSettings.MoveOnlyOverlayRootName, GameLayers.PropIndex, 8, false, ref changed);
 
         Transform markersRoot = EnsureChild(editableFloorRoot, runtimeSettings.AuthoringMarkersRootName, ref changed);
-        EnsureChild(markersRoot, runtimeSettings.DangerMarkersRootName, ref changed);
-        EnsureChild(markersRoot, runtimeSettings.DoorMarkersRootName, ref changed);
+        EnsureChild(markersRoot, "PlayerStart", ref changed);
         EnsureChild(markersRoot, runtimeSettings.ItemPlacementMarkersRootName, ref changed);
         EnsureChild(markersRoot, runtimeSettings.KeyPlacementMarkersRootName, ref changed);
         EnsureChild(markersRoot, runtimeSettings.EnemyPlacementMarkersRootName, ref changed);
         EnsureChild(markersRoot, runtimeSettings.ChaserPlacementMarkersRootName, ref changed);
+        EnsureChild(markersRoot, "ScareMarkers", ref changed);
 
-        Transform ventRouteRoot = EnsureChild(markersRoot, runtimeSettings.VentRouteRootName, ref changed);
-        if (ventRouteRoot.GetComponent<MainEscapeVentRouteAuthoring>() == null)
+        if (includeLegacyAuthoring)
         {
-            ventRouteRoot.gameObject.AddComponent<MainEscapeVentRouteAuthoring>();
-            changed = true;
+            EnsureChild(markersRoot, runtimeSettings.DangerMarkersRootName, ref changed);
+            EnsureChild(markersRoot, runtimeSettings.DoorMarkersRootName, ref changed);
+            Transform ventRouteRoot = EnsureChild(markersRoot, runtimeSettings.VentRouteRootName, ref changed);
+            if (ventRouteRoot.GetComponent<MainEscapeVentRouteAuthoring>() == null)
+            {
+                ventRouteRoot.gameObject.AddComponent<MainEscapeVentRouteAuthoring>();
+                changed = true;
+            }
         }
 
         mapService.Initialize(grid, groundTilemap, wallTilemap, doorTilemap, GameLayers.VisionBlockingMask);

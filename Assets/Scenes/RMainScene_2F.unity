@@ -88540,9 +88540,9 @@ MonoBehaviour:
     glassBottleCount: 9
     medkitCount: 1
   enemyPlacementQuota:
-    patrolCount: 2
-    sentryCount: 2
-    chaserCount: 1
+    patrolCount: 1
+    sentryCount: 0
+    chaserCount: 0
   glassTrapPlacementCount: 4
 --- !u!1001 &8400220000000000001
 PrefabInstance:

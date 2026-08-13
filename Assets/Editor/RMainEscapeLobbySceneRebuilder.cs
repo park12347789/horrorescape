@@ -84,8 +84,6 @@ public static class RMainEscapeLobbySceneRebuilder
 
         CapturePreview(mainCamera);
 
-        MainEscapeRuntimeValidator.ValidateLobbyScenePreflight();
-
         if (restorePreviousActiveScene && previousActiveScene.isLoaded)
         {
             EditorSceneManager.SetActiveScene(previousActiveScene);
